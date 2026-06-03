@@ -25,13 +25,31 @@ body {
 .number {
     font-size: 5rem;
     font-weight: bold;
-    margin-bottom: 30px;
-    letter-spacing: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+}
+
+.number span {
+    width: 70px;
+    text-align: center;
 }
 
 .green { color: #00ff66; }
 .red { color: #ff4444; }
 .blue { color: #4488ff; }
+
+.digit-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.digit-buttons button {
+    width: 70px;
+}
 
 button {
     background: #222;
@@ -55,14 +73,29 @@ button:hover {
 <body>
 
 <div class="container">
+
     <div id="numberDisplay" class="number"></div>
 
-    <button onclick="reshuffle()">Reshuffle</button>
-    <button onclick="newSet()">New Set</button>
+    <div class="digit-buttons">
+        <button onclick="reveal(0)">F</button>
+        <button onclick="reveal(1)">B</button>
+        <button onclick="reveal(2)">I</button>
+    </div>
+
+    <div style="margin-top:10px;">
+        <button onclick="revealAll()">Reveal All</button>
+        <button onclick="refrag()">Refrag</button>
+    </div>
+
+    <div style="margin-top:10px;">
+        <button onclick="newSet()">New Set</button>
+    </div>
+
 </div>
 
 <script>
 let currentDigits = [];
+let revealed = [false, false, false];
 
 function generateDigits() {
     return [
@@ -74,21 +107,31 @@ function generateDigits() {
 
 function displayDigits() {
     document.getElementById("numberDisplay").innerHTML =
-        `<span class="green">${currentDigits[0]}</span>` +
-        `<span class="red">${currentDigits[1]}</span>` +
-        `<span class="blue">${currentDigits[2]}</span>`;
+        `<span class="green">${revealed[0] ? currentDigits[0] : "?"}</span>
+         <span class="red">${revealed[1] ? currentDigits[1] : "?"}</span>
+         <span class="blue">${revealed[2] ? currentDigits[2] : "?"}</span>`;
+}
+
+function reveal(index) {
+    revealed[index] = true;
+    displayDigits();
+}
+
+function revealAll() {
+    revealed = [true, true, true];
+    displayDigits();
 }
 
 function newSet() {
     currentDigits = generateDigits();
+    revealed = [false, false, false];
     displayDigits();
 }
 
-function reshuffle() {
+function refrag() {
     if (currentDigits.length < 3) return;
 
     const original = currentDigits.join('');
-
     let attempts = 0;
 
     do {
@@ -99,10 +142,11 @@ function reshuffle() {
         attempts < 20
     );
 
+    revealed = [false, false, false];
     displayDigits();
 }
 
-// Generate first number when page loads
+// Generate first hidden set when page loads
 newSet();
 </script>
 
